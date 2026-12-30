@@ -233,5 +233,18 @@ describe('ErrorStackParser', function() {
             expect(stackframes[1].lineNumber).toBe(2);
             expect(stackframes[1].columnNumber).toBe(9);
         });
+
+        it('should strip trailing Zone.js annotations in V8 stacks', function() {
+            var stackframes = unit.parse({
+                stack: 'Error\n' +
+                '    at StackTrace$$GenerateError (http://concatjs/base/third_party/javascript/cucumber_js/cucumber.js:54957:19) [ProxyZone]\n' +
+                '    at Object.StackTrace$$getSync [as getSync] (http://concatjs/base/third_party/javascript/cucumber_js/cucumber.js:55019:23) [ProxyZone]\n' +
+                '    at http://concatjs/base/third_party/javascript/cucumber_js/cucumber.js:55025:10 [<root>]'
+            });
+            expect(stackframes.length).toBe(3);
+            expect(stackframes[0]).toMatchStackFrame(['StackTrace$$GenerateError', undefined, 'http://concatjs/base/third_party/javascript/cucumber_js/cucumber.js', 54957, 19]);
+            expect(stackframes[1]).toMatchStackFrame(['Object.StackTrace$$getSync [as getSync]', undefined, 'http://concatjs/base/third_party/javascript/cucumber_js/cucumber.js', 55019, 23]);
+            expect(stackframes[2]).toMatchStackFrame([undefined, undefined, 'http://concatjs/base/third_party/javascript/cucumber_js/cucumber.js', 55025, 10]);
+        });
     });
 });
