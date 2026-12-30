@@ -60,6 +60,9 @@
                 }
                 var sanitizedLine = line.replace(/^\s+/, '').replace(/\(eval code/g, '(').replace(/^.*?\s+/, '');
 
+                // strip trailing Zone.js zone annotation such as " [ProxyZone]"
+                sanitizedLine = sanitizedLine.replace(/(\)|:\d+)\s+\[[^\]]+\]$/, '$1');
+
                 // capture and preseve the parenthesized location "(/foo/my bar.js:12:87)" in
                 // case it has spaces in it, as the string is split on \s+ later on
                 var location = sanitizedLine.match(/ (\(.+\)$)/);
